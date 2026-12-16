@@ -1,0 +1,235 @@
+class Contacto:
+    def __init__(self, nombre, telefono, correo, categoria,
+                 edad, favorito, importancia):
+        self.__nombre = nombre
+        self.__telefono = telefono
+        self.__correo = correo
+        self.__categoria = categoria
+        self.__edad = edad
+        self.__favorito = favorito
+        self.__importancia = importancia
+        self.__inicial = nombre[0].upper()
+
+    def get_nombre(self):
+        return self.__nombre
+
+    def get_telefono(self):
+        return self.__telefono
+
+    def get_categoria(self):
+        return self.__categoria
+
+    def es_favorito(self):
+        return self.__favorito
+
+    def mostrar(self):
+        estado = "Si" if self.__favorito else "No"
+        return (
+            f"Nombre: {self.__nombre} | "
+            f"Telefono: {self.__telefono} | "
+            f"Correo: {self.__correo} | "
+            f"Categoria: {self.__categoria} | "
+            f"Edad: {self.__edad} | "
+            f"Favorito: {estado} | "
+            f"Importancia: {self.__importancia}"
+        )
+
+
+class Agenda:
+    CATEGORIAS = ["Familia", "Trabajo", "Otro"]
+
+    def __init__(self):
+        self.__contactos = []
+        self.__resumen = [[0, 0] for _ in self.CATEGORIAS]
+
+    def registrar(self, contacto):
+        for existente in self.__contactos:
+            if existente.get_telefono() == contacto.get_telefono():
+                raise ValueError("El telefono ya esta registrado.")
+
+        self.__contactos.append(contacto)
+
+    def visualizar(self):
+        if not self.__contactos:
+            print("\nLa agenda esta vacia.")
+            return
+
+        print("\n===== LISTA DE CONTACTOS =====")
+        for numero, contacto in enumerate(self.__contactos, 1):
+            print(f"{numero}. {contacto.mostrar()}")
+
+    def consultar(self, criterio):
+        encontrados = []
+
+        for contacto in self.__contactos:
+            if (criterio.lower() in contacto.get_nombre().lower()
+                    or criterio in contacto.get_telefono()):
+                encontrados.append(contacto)
+
+        if encontrados:
+            print("\n===== CONTACTOS ENCONTRADOS =====")
+            for contacto in encontrados:
+                print(contacto.mostrar())
+        else:
+            print("\nNo se encontraron contactos.")
+
+    def mostrar_reporte(self):
+        self.__resumen = [[0, 0] for _ in self.CATEGORIAS]
+
+        for contacto in self.__contactos:
+            fila = self.CATEGORIAS.index(contacto.get_categoria())
+            columna = 1 if contacto.es_favorito() else 0
+            self.__resumen[fila][columna] += 1
+
+        print("\n===== REPORTE DE CONTACTOS =====")
+        print(f"{'Categoria':<15}{'No favoritos':<15}{'Favoritos':<12}{'Total'}")
+
+        for i, categoria in enumerate(self.CATEGORIAS):
+            no_favoritos = self.__resumen[i][0]
+            favoritos = self.__resumen[i][1]
+            total = no_favoritos + favoritos
+
+            print(f"{categoria:<15}{no_favoritos:<15}{favoritos:<12}{total}")
+
+        print("\nTotal general:", len(self.__contactos))
+
+
+def pedir_edad():
+    while True:
+        try:
+            edad = int(input("Ingrese la edad: "))
+
+            if 1 <= edad <= 120:
+                return edad
+
+            print("La edad debe estar entre 1 y 120.")
+
+        except ValueError:
+            print("Error: ingrese un numero entero.")
+
+
+def pedir_importancia():
+    while True:
+        try:
+            valor = float(input("Importancia (1 a 5): "))
+
+            if 1 <= valor <= 5:
+                return valor
+
+            print("Ingrese un valor entre 1 y 5.")
+
+        except ValueError:
+            print("Error: ingrese un numero valido.")
+
+
+def registrar_contacto(agenda):
+    print("\n===== REGISTRAR CONTACTO =====")
+
+    nombre = input("Nombre completo: ").strip()
+
+    if not nombre:
+        print("El nombre no puede estar vacio.")
+        return
+
+    telefono = input("Telefono: ").strip()
+
+    if not telefono.isdigit() or not 7 <= len(telefono) <= 15:
+        print("Telefono no valido.")
+        return
+
+    correo = input("Correo electronico: ").strip()
+
+    if "@" not in correo or "." not in correo.split("@")[-1]:
+        print("Correo no valido.")
+        return
+
+    print("\nCategorias:")
+    print("1. Familia")
+    print("2. Trabajo")
+    print("3. Otro")
+
+    opcion = input("Seleccione categoria: ")
+
+    categorias = {
+        "1": "Familia",
+        "2": "Trabajo",
+        "3": "Otro"
+    }
+
+    if opcion not in categorias:
+        print("Categoria no valida.")
+        return
+
+    categoria = categorias[opcion]
+    edad = pedir_edad()
+
+    respuesta = input("Es contacto favorito? (s/n): ").lower()
+
+    if respuesta not in ["s", "n"]:
+        print("Respuesta no valida.")
+        return
+
+    favorito = respuesta == "s"
+    importancia = pedir_importancia()
+
+    contacto = Contacto(
+        nombre,
+        telefono,
+        correo,
+        categoria,
+        edad,
+        favorito,
+        importancia
+    )
+
+    try:
+        agenda.registrar(contacto)
+        print("\nContacto registrado correctamente.")
+
+    except ValueError as error:
+        print(error)
+
+
+def menu():
+    agenda = Agenda()
+
+    while True:
+        print("\n================================")
+        print("       AGENDA TELEFONICA")
+        print("================================")
+        print("1. Registrar contacto")
+        print("2. Visualizar contactos")
+        print("3. Consultar contacto")
+        print("4. Mostrar reporte de resumen")
+        print("5. Salir")
+        print("================================")
+
+        opcion = input("Seleccione una opcion: ")
+
+        if opcion == "1":
+            registrar_contacto(agenda)
+
+        elif opcion == "2":
+            agenda.visualizar()
+
+        elif opcion == "3":
+            criterio = input("Ingrese nombre o telefono: ").strip()
+
+            if criterio:
+                agenda.consultar(criterio)
+            else:
+                print("Debe ingresar un criterio de busqueda.")
+
+        elif opcion == "4":
+            agenda.mostrar_reporte()
+
+        elif opcion == "5":
+            print("Gracias por utilizar la agenda telefonica.")
+            break
+
+        else:
+            print("Opcion incorrecta. Seleccione del 1 al 5.")
+
+
+if __name__ == "__main__":
+    menu()
